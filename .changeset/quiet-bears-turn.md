@@ -1,5 +1,4 @@
 ---
-"@kuma-ui/turbopack-loader": minor
 "@kuma-ui/next-plugin": minor
 "@kuma-ui/webpack-plugin": minor
 "@kuma-ui/sheet": patch
