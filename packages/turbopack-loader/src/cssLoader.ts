@@ -4,6 +4,7 @@ import type { LoaderContext } from "webpack";
 import { compileSync } from "@kuma-ui/compiler";
 import { applyUserTheme } from "./theme";
 import { latestFile, readCss } from "./cssCache";
+import { withGenerationMarker } from "./generation";
 
 type Options = {
   config?: string;
@@ -19,12 +20,20 @@ export default function cssLoader(this: LoaderContext<Options>, src: string) {
       const id = path.resolve(path.dirname(this.resourcePath), file);
       this.addDependency(id);
       this.addDependency(latestFile(id));
-      const css = readCss(id, process.env.NODE_ENV === "development", () => {
-        const { config, wasm } = this.getOptions() ?? {};
-        applyUserTheme(this, config);
-        const code = fs.readFileSync(id, "utf8");
-        return compileSync({ code, id, wasm })?.css ?? "";
-      });
+      const development = process.env.NODE_ENV === "development";
+      const css = readCss(
+        id,
+        development,
+        () => {
+          const { config, wasm } = this.getOptions() ?? {};
+          applyUserTheme(this, config);
+          const code = fs.readFileSync(id, "utf8");
+          return compileSync({ code, id, wasm })?.css ?? "";
+        },
+        development
+          ? (version) => withGenerationMarker(id, version)
+          : undefined,
+      );
       this.callback(undefined, `${src}\n${css}`);
       return;
     }

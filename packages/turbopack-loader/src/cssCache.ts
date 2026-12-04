@@ -90,22 +90,29 @@ const read = (dir: string, name: string) => {
  *
  * In development the last different CSS written before it is kept as well: during HMR
  * the new CSS can arrive before the elements get their new class names, and the
- * previous CSS keeps the old class names styled until then.
+ * previous CSS keeps the old class names styled until then, even when the current CSS
+ * is empty.
+ *
+ * The cache holds the compiled CSS as is; `format` is applied to each version returned.
  */
 export function readCss(
   id: string,
   withPrevious: boolean,
   compile: () => string,
+  format: (css: string) => string = (css) => css,
 ) {
   const dir = cssCacheDir(id);
   const found = versions(dir);
   const match = matching(found, id);
   const current = (match && read(dir, match.name)) ?? compile();
-  if (!withPrevious) return current;
+  if (!withPrevious) return current && format(current);
   const previous = found
     .filter(({ name }) => name !== match?.name)
     .reverse()
     .map(({ name }) => read(dir, name))
-    .find((css) => css !== undefined && css !== current);
-  return previous ? `${previous}\n${current}` : current;
+    .find((css) => css && css !== current);
+  return [previous, current]
+    .filter((css): css is string => !!css)
+    .map(format)
+    .join("\n");
 }

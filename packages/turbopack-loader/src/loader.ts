@@ -4,7 +4,9 @@ import type { RawLoaderDefinitionFunction } from "webpack";
 import { compileSync } from "@kuma-ui/compiler";
 import { applyUserTheme } from "./theme";
 import { TURBOPACK_CSS_PATH } from "./index";
-import { writeCss } from "./cssCache";
+import { cssCacheDir, writeCss } from "./cssCache";
+import { applyDevStyle } from "./devStyle";
+import { generationOf, moduleKey } from "./generation";
 
 type Options = { config?: string; wasm?: boolean };
 
@@ -31,8 +33,15 @@ const kumaUiLoader: RawLoaderDefinitionFunction<Options> = function (
   // finishes after a newer edit must not label its CSS with that edit's time.
   const sourceTime = fs.statSync(id).mtimeMs;
   const result = compileSync({ code: source.toString(), id, wasm });
+  const dev = process.env.NODE_ENV === "development";
+  // A file that had CSS before and has none now removes its `<style>`.
+  const removeDevStyle =
+    dev && fs.existsSync(cssCacheDir(id)) ? devStyle(id, "") : "";
   if (!result || !result.code) {
-    callback(null, source);
+    callback(
+      null,
+      removeDevStyle ? `${source.toString()}${removeDevStyle}` : source,
+    );
     return;
   }
 
@@ -46,14 +55,20 @@ const kumaUiLoader: RawLoaderDefinitionFunction<Options> = function (
     });
     callback(
       null,
-      `${result.code}\nimport ${JSON.stringify(`${cssPath}?${params.toString()}`)};`,
+      `${result.code}\nimport ${JSON.stringify(`${cssPath}?${params.toString()}`)};${dev ? devStyle(id, css) : ""}`,
     );
     return;
   }
-  callback(null, result.code);
+  callback(null, `${result.code}${removeDevStyle}`);
 };
 
 export default kumaUiLoader;
+
+/** In development, the module also runs `applyDevStyle` with its CSS. */
+function devStyle(id: string, css: string) {
+  const args = [moduleKey(id), css ? generationOf(id, css) : "", css];
+  return `\n(${applyDevStyle.toString()})(${args.map((arg) => JSON.stringify(arg)).join(", ")});\n`;
+}
 
 function toRelativeSpecifier(fromDir: string, to: string) {
   const relative = path.relative(fromDir, to).split(path.sep).join("/");

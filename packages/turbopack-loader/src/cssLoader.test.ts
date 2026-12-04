@@ -10,6 +10,9 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import cssLoader from "./cssLoader";
 import kumaUiLoader from "./loader";
 import { cssCacheDir, readCss, writeCss } from "./cssCache";
+import { generationOf } from "./generation";
+
+const unstyled = "export const Box = 1;\n";
 
 const source = (color: string) =>
   `import { styled } from "@kuma-ui/core";\nexport const Box = styled.div\`color: ${color};\`;\n`;
@@ -197,6 +200,60 @@ describe("Turbopack CSS through the file query", () => {
       .readdirSync(cssCacheDir(file))
       .filter((name) => name.endsWith(".css"));
     expect(kept).toHaveLength(3);
+  });
+
+  test("in development the module also applies its CSS in a <style>", async () => {
+    vi.stubEnv("NODE_ENV", "development");
+    const code = await compile(source("blue"));
+
+    expect(code).toContain("data-kuma-ui-dev");
+    expect(code).toContain("color:blue;");
+  });
+
+  test("in production the module does not apply a <style>", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    const code = await compile(source("blue"));
+
+    expect(code).not.toContain("data-kuma-ui-dev");
+  });
+
+  test("in development the stylesheet carries the generation the module waits for", async () => {
+    vi.stubEnv("NODE_ENV", "development");
+    const code = await compile(source("blue"));
+    const plain = readCss(file, false, () => "");
+    const generation = generationOf(file, plain);
+
+    expect(plain).not.toContain("data-kuma-ui-generation");
+    expect(code).toContain(JSON.stringify(generation));
+    expect(css()).toContain(`[data-kuma-ui-generation="${generation}"]`);
+  });
+
+  test("production reads no generation marker from a cache written in development", async () => {
+    vi.stubEnv("NODE_ENV", "development");
+    await compile(source("blue"));
+    vi.stubEnv("NODE_ENV", "production");
+
+    expect(css()).not.toContain("data-kuma-ui-generation");
+  });
+
+  test("a file whose styles are all removed removes its <style>", async () => {
+    vi.stubEnv("NODE_ENV", "development");
+    expect(await compile(unstyled)).not.toContain("data-kuma-ui-dev");
+
+    await compile(source("red"));
+    const code = await compile(unstyled);
+
+    expect(code).toContain("data-kuma-ui-dev");
+    expect(code).not.toContain("color:red");
+  });
+
+  test("keeps the previous CSS when the last styles are removed and the CSS loader runs first", async () => {
+    vi.stubEnv("NODE_ENV", "development");
+    await compile(source("red"));
+    fs.writeFileSync(file, unstyled);
+    fs.utimesSync(file, 2000, 2000);
+
+    expect(css()).toContain("color:red");
   });
 
   test("compiles the file on disk when the CSS loader runs before the JS loader", async () => {
