@@ -53,6 +53,7 @@
     "@babel/preset-react": "^7.18.6",
     "@babel/preset-typescript": "^7.21.4",
     "@kuma-ui/core": "workspace:^",
+    "@kuma-ui/turbopack-loader": "workspace:^",
     "@kuma-ui/webpack-plugin": "workspace:^",
     "babel-loader": "^9.1.2",
     "browserslist": "4.21.5"
