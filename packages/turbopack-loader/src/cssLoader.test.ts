@@ -161,6 +161,65 @@ describe("Turbopack CSS through the file query", () => {
     }
   }, 10000);
 
+  test("retries a rename that Windows refuses while another process replaces the file", () => {
+    const rename = fs.renameSync;
+    let refused = 0;
+    const spy = vi.spyOn(fs, "renameSync").mockImplementation((from, to) => {
+      if (refused < 2) {
+        refused++;
+        throw Object.assign(new Error("EPERM: operation not permitted"), {
+          code: "EPERM",
+        });
+      }
+      rename(from, to);
+    });
+    try {
+      writeCss(file, ".new{color:blue;}", fs.statSync(file).mtimeMs);
+    } finally {
+      spy.mockRestore();
+    }
+
+    expect(refused).toBe(2);
+    expect(readCss(file, false, () => "")).toBe(".new{color:blue;}");
+  });
+
+  test("stops retrying after 10 refused renames and removes the temporary file", () => {
+    let refused = 0;
+    const spy = vi.spyOn(fs, "renameSync").mockImplementation(() => {
+      refused++;
+      throw Object.assign(new Error("EPERM: operation not permitted"), {
+        code: "EPERM",
+      });
+    });
+    try {
+      expect(() =>
+        writeCss(file, ".new{color:blue;}", fs.statSync(file).mtimeMs),
+      ).toThrow("EPERM");
+    } finally {
+      spy.mockRestore();
+    }
+
+    expect(refused).toBe(10);
+    expect(fs.readdirSync(cssCacheDir(file))).toEqual([]);
+  });
+
+  test("removes the temporary file when a rename fails for good", () => {
+    const spy = vi.spyOn(fs, "renameSync").mockImplementation(() => {
+      throw Object.assign(new Error("ENOSPC: no space left on device"), {
+        code: "ENOSPC",
+      });
+    });
+    try {
+      expect(() =>
+        writeCss(file, ".new{color:blue;}", fs.statSync(file).mtimeMs),
+      ).toThrow("ENOSPC");
+    } finally {
+      spy.mockRestore();
+    }
+
+    expect(fs.readdirSync(cssCacheDir(file))).toEqual([]);
+  });
+
   test("an older compile that finishes last does not replace a newer one", () => {
     // The file on disk is already the new version when the older run writes.
     edit("blue", 2000);
