@@ -1,0 +1,55 @@
+{
+  "name": "@kuma-ui/turbopack-loader",
+  "version": "1.0.0",
+  "description": "🐻 Kuma UI is a utility-first, zero-runtime CSS-in-JS library that offers an outstanding developer experience and optimized performance.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kuma-ui/kuma-ui.git"
+  },
+  "license": "MIT",
+  "keywords": [
+    "react",
+    "css-in-js",
+    "zero-runtime",
+    "front-end",
+    "design-system",
+    "styled-components"
+  ],
+  "homepage": "https://www.kuma-ui.com",
+  "main": "dist/index.js",
+  "module": "dist/index.mjs",
+  "types": "dist/index.d.ts",
+  "exports": {
+    "types": "./dist/index.d.ts",
+    "import": "./dist/index.mjs",
+    "require": "./dist/index.js"
+  },
+  "files": [
+    "dist",
+    "assets"
+  ],
+  "scripts": {
+    "build": "tsup --config ../../tsup.config.ts",
+    "typecheck": "tsc --noEmit --composite false",
+    "lint": "eslint './src/**/*.{js,ts,jsx,tsx}' --report-unused-disable-directives --max-warnings 0",
+    "lint:fix": "eslint --fix './src/**/*.{js,ts,jsx,tsx}' --report-unused-disable-directives --max-warnings 0",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@kuma-ui/compiler": "workspace:^",
+    "@kuma-ui/sheet": "workspace:^",
+    "@kuma-ui/webpack-plugin": "workspace:^"
+  },
+  "devDependencies": {
+    "@vitest/coverage-c8": "^0.31.4",
+    "vitest": "^0.31.4",
+    "webpack": "^5.78.0",
+    "esbuild": ">=0.25.0"
+  },
+  "peerDependencies": {
+    "webpack": "^5"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

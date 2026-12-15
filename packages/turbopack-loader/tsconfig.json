@@ -1,0 +1,12 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "paths": {},
+    "target": "ES2018",
+    "rootDir": "src/",
+    "types": [],
+    "declaration": true,
+    "declarationDir": "dist"
+  },
+  "include": ["src/**/*.ts"]
+}

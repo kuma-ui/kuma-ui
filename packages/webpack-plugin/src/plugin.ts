@@ -20,6 +20,13 @@ export const CSS_PATH = (() => {
   return cssPath;
 })();
 
+export const findUserConfig = (): string | undefined => {
+  const file = readdirSync(".")
+    .filter((filePath) => filePath.startsWith("kuma.config."))
+    .pop();
+  return file ? path.join(process.cwd(), file) : undefined;
+};
+
 type KumaWebpackOptions = {
   /** The destination to emit an actual CSS file. This is a temporary workaround to enable HMR in Client Component @see loader.ts */
   outputDir?: string;
@@ -44,12 +51,7 @@ class KumaUIWebpackPlugin {
     this.outputDir = options.outputDir;
     this.wasm = options.wasm;
 
-    const dir = readdirSync(".");
-    dir.forEach((filePath) => {
-      if (filePath.startsWith("kuma.config.")) {
-        this.config = path.join(process.cwd(), filePath);
-      }
-    });
+    this.config = findUserConfig();
   }
 
   apply(compiler: Compiler) {

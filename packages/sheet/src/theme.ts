@@ -54,16 +54,21 @@ export type UserTheme = {
 };
 
 declare global {
+  // A string when injected through Next.js `compiler.define`, which accepts only primitives.
   // eslint-disable-next-line no-var
-  var __KUMA_USER_THEME__: UserTheme | undefined;
+  var __KUMA_USER_THEME__: UserTheme | string | undefined;
 }
+
+const injectedUserTheme: UserTheme | undefined =
+  typeof globalThis.__KUMA_USER_THEME__ === "string"
+    ? (JSON.parse(globalThis.__KUMA_USER_THEME__) as UserTheme)
+    : globalThis.__KUMA_USER_THEME__;
 
 export class Theme {
   private static instance: Theme;
   private _userTheme: UserTheme = {
-    ...globalThis.__KUMA_USER_THEME__,
-    breakpoints:
-      globalThis.__KUMA_USER_THEME__?.breakpoints ?? defaultBreakpoints,
+    ...injectedUserTheme,
+    breakpoints: injectedUserTheme?.breakpoints ?? defaultBreakpoints,
   };
   private _placeholders: Placeholders = {};
 

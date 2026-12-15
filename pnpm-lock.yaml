@@ -409,6 +409,9 @@ importers:
       '@kuma-ui/core':
         specifier: workspace:^
         version: link:../core
+      '@kuma-ui/turbopack-loader':
+        specifier: workspace:^
+        version: link:../turbopack-loader
       '@kuma-ui/webpack-plugin':
         specifier: workspace:^
         version: link:../webpack-plugin
@@ -469,6 +472,31 @@ importers:
       vitest:
         specifier: ^0.31.4
         version: 0.31.4(jsdom@22.1.0)(terser@5.44.0)
+
+  packages/turbopack-loader:
+    dependencies:
+      '@kuma-ui/compiler':
+        specifier: workspace:^
+        version: link:../compiler
+      '@kuma-ui/sheet':
+        specifier: workspace:^
+        version: link:../sheet
+      '@kuma-ui/webpack-plugin':
+        specifier: workspace:^
+        version: link:../webpack-plugin
+    devDependencies:
+      '@vitest/coverage-c8':
+        specifier: ^0.31.4
+        version: 0.31.4(vitest@0.31.4(jsdom@22.1.0)(terser@5.44.0))
+      esbuild:
+        specifier: '>=0.25.0'
+        version: 0.25.10
+      vitest:
+        specifier: ^0.31.4
+        version: 0.31.4(jsdom@22.1.0)(terser@5.44.0)
+      webpack:
+        specifier: ^5.78.0
+        version: 5.101.3(esbuild@0.25.10)
 
   packages/vite:
     dependencies:
