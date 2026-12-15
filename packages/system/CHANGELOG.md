@@ -1,5 +1,12 @@
 # @kuma-ui/system
 
+## 1.8.4
+
+### Patch Changes
+
+- Updated dependencies [[`5bf111f0b2dc8a37d9e66be85e7a0bcccf24f6e2`](https://github.com/kuma-ui/kuma-ui/commit/5bf111f0b2dc8a37d9e66be85e7a0bcccf24f6e2)]:
+  - @kuma-ui/sheet@1.5.3
+
 ## 1.8.3
 
 ### Patch Changes

@@ -1,5 +1,15 @@
 # @kuma-ui/sheet
 
+## 1.5.3
+
+### Patch Changes
+
+- [#461](https://github.com/kuma-ui/kuma-ui/pull/461) [`5bf111f0b2dc8a37d9e66be85e7a0bcccf24f6e2`](https://github.com/kuma-ui/kuma-ui/commit/5bf111f0b2dc8a37d9e66be85e7a0bcccf24f6e2) Thanks [@refirst11](https://github.com/refirst11)! - Support Turbopack in `withKumaUI`
+  - `@kuma-ui/turbopack-loader`: new package with the Turbopack loaders used by `withKumaUI`
+  - `@kuma-ui/next-plugin`: add `turbopack.rules` and the user theme when Turbopack is used
+  - `@kuma-ui/webpack-plugin`: export `getUserTheme` and `findUserConfig`
+  - `@kuma-ui/sheet`: accept the user theme as a JSON string
+
 ## 1.5.2
 
 ### Patch Changes

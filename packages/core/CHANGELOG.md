@@ -1,5 +1,13 @@
 # @kuma-ui/core
 
+## 1.6.5
+
+### Patch Changes
+
+- Updated dependencies [[`5bf111f0b2dc8a37d9e66be85e7a0bcccf24f6e2`](https://github.com/kuma-ui/kuma-ui/commit/5bf111f0b2dc8a37d9e66be85e7a0bcccf24f6e2)]:
+  - @kuma-ui/sheet@1.5.3
+  - @kuma-ui/system@1.8.4
+
 ## 1.6.4
 
 ### Patch Changes
