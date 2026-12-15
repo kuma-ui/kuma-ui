@@ -24,10 +24,28 @@ export const cssCacheDir = (id: string) =>
 
 export const latestFile = (id: string) => path.join(cssCacheDir(id), "latest");
 
+const MAX_RENAME_ATTEMPTS = 10;
+const BUSY_CODES = new Set(["EPERM", "EACCES", "EBUSY"]);
+
+const sleep = (ms: number) =>
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+
 const writeAtomic = (file: string, content: string) => {
   const temp = `${file}.${process.pid}.${md5(`${Math.random()}`).slice(0, 8)}`;
   fs.writeFileSync(temp, content);
-  fs.renameSync(temp, file);
+  for (let attempt = 1; ; attempt++) {
+    try {
+      fs.renameSync(temp, file);
+      return;
+    } catch (error) {
+      const code = (error as NodeJS.ErrnoException).code;
+      if (attempt >= MAX_RENAME_ATTEMPTS || !code || !BUSY_CODES.has(code)) {
+        fs.rmSync(temp, { force: true });
+        throw error;
+      }
+      sleep(attempt * 5);
+    }
+  }
 };
 
 type Version = { name: string; source: number; written: number };
